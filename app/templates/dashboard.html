@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sonrisa — Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f5f5f5; color: #1a1a1a; }
+
+    /* Header */
+    header { background: #1a1a1a; color: #fff; padding: 0 1.5rem; display: flex; align-items: center; justify-content: space-between; height: 52px; }
+    header h1 { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.02em; }
+    header .user { font-size: 0.8rem; color: #aaa; display: flex; align-items: center; gap: 1rem; }
+    header .logout-btn { background: none; border: 1px solid #555; color: #ccc; padding: 0.25rem 0.75rem; border-radius: 4px; font-size: 0.8rem; cursor: pointer; transition: border-color 0.15s; }
+    header .logout-btn:hover { border-color: #aaa; color: #fff; }
+
+    /* Layout */
+    main { max-width: 860px; margin: 2rem auto; padding: 0 1.5rem; }
+    section { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; }
+    section h2 { font-size: 1rem; font-weight: 700; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.6rem; }
+    section h2 .count { font-size: 0.75rem; background: #eee; color: #666; border-radius: 10px; padding: 0.1rem 0.5rem; font-weight: 600; }
+
+    /* Form */
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    .form-row.full { grid-template-columns: 1fr; }
+    label { display: block; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #555; margin-bottom: 0.3rem; }
+    input[type=text], input[type=url] { width: 100%; padding: 0.5rem 0.65rem; border: 1px solid #ccc; border-radius: 5px; font-size: 0.9rem; transition: border-color 0.15s; }
+    input[type=text]:focus, input[type=url]:focus { outline: none; border-color: #1a1a1a; }
+    .channels { display: flex; gap: 1.5rem; margin-top: 0.15rem; }
+    .channels label { text-transform: none; font-size: 0.875rem; font-weight: 400; color: #333; display: flex; align-items: center; gap: 0.4rem; cursor: pointer; }
+    .channels input[type=checkbox] { margin: 0; cursor: pointer; width: auto; }
+
+    .form-actions { display: flex; gap: 0.75rem; align-items: center; margin-top: 1.25rem; }
+    .btn-primary { padding: 0.5rem 1.25rem; background: #1a1a1a; color: #fff; border: none; border-radius: 5px; font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+    .btn-primary:hover { background: #333; }
+    .btn-primary:disabled { background: #999; cursor: default; }
+    .btn-danger { padding: 0.35rem 0.75rem; background: none; color: #c00; border: 1px solid #fbb; border-radius: 4px; font-size: 0.8rem; cursor: pointer; transition: background 0.15s; }
+    .btn-danger:hover { background: #fff0f0; }
+    .btn-secondary { padding: 0.5rem 1.25rem; background: none; color: #1a1a1a; border: 1px solid #ccc; border-radius: 5px; font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: border-color 0.15s; }
+    .btn-secondary:hover { border-color: #999; }
+
+    /* Alerts table */
+    .alerts-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    .alerts-table th { text-align: left; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #888; padding: 0.4rem 0.75rem; border-bottom: 1px solid #eee; }
+    .alerts-table td { padding: 0.65rem 0.75rem; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+    .alerts-table tr:last-child td { border-bottom: none; }
+    .alerts-table tr:hover td { background: #fafafa; }
+    .tag { display: inline-block; font-size: 0.72rem; background: #eee; border-radius: 3px; padding: 0.1rem 0.4rem; margin: 0.1rem; color: #555; }
+    .tag.channel { background: #e8f0fe; color: #1a56db; }
+
+    /* Status messages */
+    .msg { font-size: 0.8rem; padding: 0.4rem 0.75rem; border-radius: 4px; }
+    .msg.ok { background: #f0fff4; color: #276749; border: 1px solid #c6f6d5; }
+    .msg.err { background: #fff0f0; color: #c00; border: 1px solid #fcc; }
+    .empty { color: #888; font-size: 0.875rem; text-align: center; padding: 2rem 0; }
+
+    /* Settings */
+    .settings-row { display: flex; gap: 0.75rem; align-items: flex-end; }
+    .settings-row .field { flex: 1; }
+
+    /* Divider inside section */
+    .divider { border: none; border-top: 1px solid #eee; margin: 1.5rem 0; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Sonrisa</h1>
+  <div class="user">
+    <span id="userEmail"></span>
+    <button class="logout-btn" id="logoutBtn">Sign out</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- Alerts Section -->
+  <section>
+    <h2>Alerts <span class="count" id="alertCount">0</span></h2>
+
+    <!-- Create form -->
+    <div class="form-row">
+      <div>
+        <label for="alertName">Name</label>
+        <input type="text" id="alertName" placeholder="e.g. Earthquake alerts" maxlength="120">
+      </div>
+      <div>
+        <label for="alertKeywords">Keywords <span style="font-weight:400;text-transform:none;letter-spacing:0">(comma-separated)</span></label>
+        <input type="text" id="alertKeywords" placeholder="earthquake, tsunami, flood">
+      </div>
+    </div>
+    <div>
+      <label>Channels</label>
+      <div class="channels">
+        <label><input type="checkbox" id="chEmail" checked> Email</label>
+        <label><input type="checkbox" id="chSlack"> Slack</label>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-primary" id="createAlertBtn">Add alert</button>
+      <span class="msg" id="createMsg" style="display:none"></span>
+    </div>
+
+    <hr class="divider">
+
+    <!-- Alert list -->
+    <div id="alertsContainer">
+      <p class="empty">Loading…</p>
+    </div>
+  </section>
+
+  <!-- Settings Section -->
+  <section>
+    <h2>Settings</h2>
+    <label for="webhookUrl">Slack Webhook URL <span style="font-weight:400;text-transform:none;letter-spacing:0">(leave blank to clear)</span></label>
+    <div class="settings-row">
+      <div class="field">
+        <input type="url" id="webhookUrl" placeholder="https://hooks.slack.com/services/…">
+      </div>
+      <button class="btn-primary" id="saveSettingsBtn">Save</button>
+      <span class="msg" id="settingsMsg" style="display:none"></span>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // --- Auth guard ---
+  const token = sessionStorage.getItem('token');
+  const user = JSON.parse(sessionStorage.getItem('user') || 'null');
+  if (!token || !user) {
+    window.location.href = '/login';
+  }
+
+  document.getElementById('userEmail').textContent = user.email;
+
+  function authHeaders() {
+    return { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+  }
+
+  function showMsg(id, text, isOk) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.className = 'msg ' + (isOk ? 'ok' : 'err');
+    el.style.display = 'inline-block';
+    setTimeout(() => { el.style.display = 'none'; }, 4000);
+  }
+
+  // --- Logout ---
+  document.getElementById('logoutBtn').addEventListener('click', async () => {
+    await fetch('/api/auth/logout', { method: 'POST', headers: authHeaders() });
+    sessionStorage.clear();
+    window.location.href = '/login';
+  });
+
+  // --- Load alerts ---
+  async function loadAlerts() {
+    const res = await fetch('/api/alerts', { headers: authHeaders() });
+    if (res.status === 401) { sessionStorage.clear(); window.location.href = '/login'; return; }
+    const alerts = await res.json();
+    document.getElementById('alertCount').textContent = alerts.length;
+
+    const container = document.getElementById('alertsContainer');
+    if (alerts.length === 0) {
+      container.innerHTML = '<p class="empty">No alerts yet. Add one above.</p>';
+      return;
+    }
+
+    const rows = alerts.map(a => `
+      <tr data-id="${a.id}">
+        <td>${escHtml(a.name)}</td>
+        <td>${a.keywords.map(k => `<span class="tag">${escHtml(k)}</span>`).join(' ')}</td>
+        <td>${a.channels.map(c => `<span class="tag channel">${escHtml(c)}</span>`).join(' ')}</td>
+        <td style="color:#888;font-size:0.8rem">${a.created_at.slice(0, 10)}</td>
+        <td><button class="btn-danger" onclick="deleteAlert('${a.id}')">Delete</button></td>
+      </tr>
+    `).join('');
+
+    container.innerHTML = `
+      <table class="alerts-table">
+        <thead><tr><th>Name</th><th>Keywords</th><th>Channels</th><th>Created</th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+  }
+
+  // --- Delete alert ---
+  async function deleteAlert(id) {
+    const res = await fetch('/api/alerts/' + id, { method: 'DELETE', headers: authHeaders() });
+    if (res.ok || res.status === 204) {
+      loadAlerts();
+    } else {
+      const d = await res.json();
+      showMsg('createMsg', d.detail || 'Delete failed', false);
+    }
+  }
+
+  // --- Create alert ---
+  document.getElementById('createAlertBtn').addEventListener('click', async () => {
+    const name = document.getElementById('alertName').value.trim();
+    const rawKeywords = document.getElementById('alertKeywords').value;
+    const keywords = rawKeywords.split(',').map(k => k.trim()).filter(Boolean);
+    const channels = [];
+    if (document.getElementById('chEmail').checked) channels.push('email');
+    if (document.getElementById('chSlack').checked) channels.push('slack');
+
+    if (!name) { showMsg('createMsg', 'Name is required', false); return; }
+    if (keywords.length === 0) { showMsg('createMsg', 'At least one keyword required', false); return; }
+    if (channels.length === 0) { showMsg('createMsg', 'Select at least one channel', false); return; }
+
+    const btn = document.getElementById('createAlertBtn');
+    btn.disabled = true;
+    const res = await fetch('/api/alerts', {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ name, keywords, channels })
+    });
+    btn.disabled = false;
+
+    if (res.status === 201) {
+      document.getElementById('alertName').value = '';
+      document.getElementById('alertKeywords').value = '';
+      document.getElementById('chEmail').checked = true;
+      document.getElementById('chSlack').checked = false;
+      showMsg('createMsg', 'Alert created', true);
+      loadAlerts();
+    } else {
+      const d = await res.json();
+      showMsg('createMsg', d.detail || 'Failed to create alert', false);
+    }
+  });
+
+  // --- Load settings ---
+  async function loadSettings() {
+    const res = await fetch('/api/settings', { headers: authHeaders() });
+    if (!res.ok) return;
+    const data = await res.json();
+    document.getElementById('webhookUrl').value = data.slack_webhook_url || '';
+  }
+
+  // --- Save settings ---
+  document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
+    const url = document.getElementById('webhookUrl').value.trim() || null;
+    const res = await fetch('/api/settings', {
+      method: 'PATCH',
+      headers: authHeaders(),
+      body: JSON.stringify({ slack_webhook_url: url })
+    });
+    if (res.ok) {
+      showMsg('settingsMsg', 'Saved', true);
+    } else {
+      const d = await res.json();
+      showMsg('settingsMsg', d.detail || 'Failed to save', false);
+    }
+  });
+
+  function escHtml(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // --- Init ---
+  loadAlerts();
+  loadSettings();
+</script>
+</body>
+</html>

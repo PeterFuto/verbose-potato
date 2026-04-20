@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sonrisa Admin</title>
+  <style>
+    body { font-family: sans-serif; max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+    h1 { margin-bottom: 2rem; }
+    h2 { margin-top: 2rem; border-bottom: 1px solid #ccc; padding-bottom: 0.5rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 0.4rem 0.6rem; border: 1px solid #ddd; }
+    th { background: #f4f4f4; }
+    tr:nth-child(even) { background: #fafafa; }
+  </style>
+</head>
+<body>
+  <h1>Sonrisa Admin</h1>
+
+  <h2>Users</h2>
+  <table>
+    <thead><tr><th>Email</th><th>Admin</th><th>Alert Count</th><th>Created At</th></tr></thead>
+    <tbody>
+      {% for user in users %}
+      <tr>
+        <td>{{ user.email }}</td>
+        <td>{{ "Yes" if user.is_admin else "No" }}</td>
+        <td>{{ user.alert_count }}</td>
+        <td>{{ user.created_at }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Alerts</h2>
+  <table>
+    <thead><tr><th>User Email</th><th>Alert Name</th><th>Keywords</th><th>Channels</th><th>Created At</th></tr></thead>
+    <tbody>
+      {% for alert in alerts %}
+      <tr>
+        <td>{{ alert.user_email }}</td>
+        <td>{{ alert.name }}</td>
+        <td>{{ alert.keywords | join(", ") }}</td>
+        <td>{{ alert.channels | join(", ") }}</td>
+        <td>{{ alert.created_at }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Notification Log (last 100)</h2>
+  <table>
+    <thead><tr><th>User Email</th><th>Alert Name</th><th>Channel</th><th>Status</th><th>Timestamp</th><th>Error</th></tr></thead>
+    <tbody>
+      {% for log in notification_log %}
+      <tr>
+        <td>{{ log.user_email }}</td>
+        <td>{{ log.alert_name }}</td>
+        <td>{{ log.channel }}</td>
+        <td>{{ log.status }}</td>
+        <td>{{ log.sent_at }}</td>
+        <td>{{ (log.error_message or "")[:100] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>
